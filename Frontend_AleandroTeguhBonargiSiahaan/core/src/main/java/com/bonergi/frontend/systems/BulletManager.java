@@ -2,7 +2,6 @@ package com.bonergi.frontend.systems;
 
 import com.bonergi.frontend.objects.BulletType;
 import com.bonergi.frontend.objects.bullets.Bullet;
-import com.bonergi.frontend.objects.systems.EntityFactory;
 
 import java.util.*;
 

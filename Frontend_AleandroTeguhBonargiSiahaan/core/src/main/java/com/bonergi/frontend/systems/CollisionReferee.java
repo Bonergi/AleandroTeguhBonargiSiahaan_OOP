@@ -1,4 +1,4 @@
-package com.bonergi.frontend.objects.Systems;
+package com.bonergi.frontend.systems;
 
 import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.Player;
@@ -6,7 +6,6 @@ import com.bonergi.frontend.objects.bullets.Bullet;
 import com.bonergi.frontend.objects.enemies.Enemy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
-import com.bonergi.frontend.objects.systems.EntityFactory;
 
 import java.util.ArrayList;
 import java.util.List;

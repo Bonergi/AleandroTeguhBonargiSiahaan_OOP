@@ -1,18 +1,14 @@
 package com.bonergi.frontend.objects;
 
-import com.bonergi.frontend.Systems.AssetManager;
-import com.bonergi.frontend.Systems.EntityFactory;
+import com.bonergi.frontend.systems.AssetManager;
+import com.bonergi.frontend.systems.EntityFactory;
 import com.bonergi.frontend.objects.bullets.BulletType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
-import com.bonergi.frontend.objects.bullets.Bullet;
 import com.bonergi.frontend.objects.enemies.Enemy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;

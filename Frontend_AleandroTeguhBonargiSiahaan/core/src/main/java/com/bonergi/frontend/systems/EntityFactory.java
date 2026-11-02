@@ -1,4 +1,4 @@
-package com.bonergi.frontend.objects.systems;
+package com.bonergi.frontend.systems;
 
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;

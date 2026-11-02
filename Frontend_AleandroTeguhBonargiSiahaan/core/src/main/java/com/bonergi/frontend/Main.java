@@ -8,9 +8,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.Player;
 import com.bonergi.frontend.objects.enemies.Enemy;
-import com.bonergi.frontend.objects.systems.AssetManager;
-import com.bonergi.frontend.objects.systems.AudioManager;
-import com.bonergi.frontend.objects.systems.EntityFactory;
+import com.bonergi.frontend.systems.AssetManager;
+import com.bonergi.frontend.systems.AudioManager;
+import com.bonergi.frontend.systems.EntityFactory;
 import com.bonergi.frontend.objects.systems.BulletManager;
 import com.bonergi.frontend.objects.systems.CollisionReferee;
 

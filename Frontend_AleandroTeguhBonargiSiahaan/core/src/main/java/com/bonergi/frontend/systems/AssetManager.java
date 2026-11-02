@@ -1,4 +1,4 @@
-package com.bonergi.frontend.objects.systems;
+package com.bonergi.frontend.systems;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
