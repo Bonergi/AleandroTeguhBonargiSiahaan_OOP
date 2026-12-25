@@ -1,9 +1,10 @@
-package com.bonergi.frontend;
+package com.bonergi.frontend.objects;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 
-public abstract class GameObject {
+public abstract class GameObject implements Collidable {
     protected float x;
     protected float y;
     protected float width;
@@ -20,8 +21,8 @@ public abstract class GameObject {
         this.color = color;
     }
 
-    // Left empty instead of abstract because not all subclasses (such as static Player/Enemy)
-    // require automatic per-frame movement, while subclasses like Item override it to fall downward.
+    // Left empty instead of abstract because not all subclasses (such as static Enemy)
+    // require automatic per-frame movement, while subclasses like Item/Player override it.
     public void update(float delta) {
     }
 
@@ -30,6 +31,21 @@ public abstract class GameObject {
             shapeRenderer.setColor(color);
             shapeRenderer.rect(x, y, width, height);
         }
+    }
+
+    @Override
+    public Rectangle getCoreHitbox() {
+        return new Rectangle(x, y, width, height);
+    }
+
+    @Override
+    public Rectangle getGrazeHitbox() {
+        return new Rectangle(x - 10, y - 10, width + 20, height + 20);
+    }
+
+    @Override
+    public void onCollision(Collidable other) {
+        // Base collision handler (overridden by subclasses that need to react)
     }
 
     public float getX() {

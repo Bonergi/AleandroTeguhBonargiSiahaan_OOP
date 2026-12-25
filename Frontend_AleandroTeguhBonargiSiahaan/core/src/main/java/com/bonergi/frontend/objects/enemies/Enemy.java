@@ -1,6 +1,8 @@
-package com.bonergi.frontend;
+package com.bonergi.frontend.objects.enemies;
 
 import com.badlogic.gdx.graphics.Color;
+import com.bonergi.frontend.objects.GameObject;
+import com.bonergi.frontend.objects.Player;
 
 public class Enemy extends GameObject {
     private String name;
