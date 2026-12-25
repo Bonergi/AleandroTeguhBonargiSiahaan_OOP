@@ -3,6 +3,7 @@ package com.bonergi.frontend.objects;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
+import com.bonergi.frontend.objects.bullets.Bullet;
 import com.bonergi.frontend.objects.enemies.Enemy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
@@ -70,6 +71,12 @@ public class Player extends GameObject {
         }
     }
 
+    public Bullet shootBullet() {
+        int damage = 10 + power;
+        System.out.println(name + " shoots bullet dealing " + damage + " DMG!");
+        return new Bullet(x + width / 2f - 4f, y + height, BulletType.AMULET, damage);
+    }
+
     public void addScore(long points) {
         if (points > 0) {
             this.score += points;
@@ -78,7 +85,7 @@ public class Player extends GameObject {
     }
 
     public void collectItem(Item item) {
-        if (item.isCollected()) {
+        if (item.isDestroyed() || item.isCollected()) {
             return;
         }
         ItemType type = item.getItemTypeEnum();
@@ -109,6 +116,7 @@ public class Player extends GameObject {
             System.out.println(name + " collected " + item.getItemType() + "!");
         }
         item.setCollected(true);
+        item.destroy();
     }
 
     public boolean isAlive() {
