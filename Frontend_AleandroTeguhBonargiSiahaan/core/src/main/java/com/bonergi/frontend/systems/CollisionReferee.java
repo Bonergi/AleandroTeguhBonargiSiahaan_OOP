@@ -43,13 +43,15 @@ public class CollisionReferee {
 
             if (!player.isDestroyed()) {
                 if (bullet.getCoreHitbox().overlaps(player.getCoreHitbox())) {
-                    System.out.println("[CollisionReferee] CORE HIT! Enemy Bullet hit " + player.getName() + " for " + bullet.getDamage() + " DMG!");
-                    player.takeDamage(bullet.getDamage());
-                    bullet.destroy();
+                    if (!player.isInvulnerable()) {
+                        System.out.println("[CollisionReferee] CORE HIT! Enemy Bullet hit " + player.getName() + " for " + bullet.getDamage() + " DMG!");
+                        player.takeDamage(100, bulletManager, entities);
+                        bullet.destroy();
+                        break;
+                    }
                 } else if (!bullet.hasBeenGrazed() && bullet.getCoreHitbox().overlaps(player.getGrazeHitbox())) {
                     bullet.setGrazed(true);
-                    player.addScore(50);
-                    AudioManager.getInstance().playSfx("sfx_graze", 0.4f);
+                    player.addGraze();
                     System.out.println("[CollisionReferee] GRAZE! " + player.getName() + " grazed an enemy bullet (+50 pts)!");
                 }
             }
@@ -66,8 +68,10 @@ public class CollisionReferee {
                 }
             } else if (entity instanceof Enemy enemy) {
                 if (player.getCoreHitbox().overlaps(enemy.getCoreHitbox())) {
-                    System.out.println("[CollisionReferee] CORE COLLISION! Player collided with " + enemy.getName() + "!");
-                    player.takeDamage(10);
+                    if (!player.isInvulnerable()) {
+                        System.out.println("[CollisionReferee] CORE COLLISION! Player collided with " + enemy.getName() + "!");
+                        player.takeDamage(100, bulletManager, entities);
+                    }
                 }
             }
         }

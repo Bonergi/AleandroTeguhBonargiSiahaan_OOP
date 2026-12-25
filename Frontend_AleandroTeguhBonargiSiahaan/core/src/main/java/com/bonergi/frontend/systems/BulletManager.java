@@ -2,7 +2,10 @@ package com.bonergi.frontend.systems;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.bonergi.frontend.objects.BulletType;
+import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.bullets.Bullet;
+import com.bonergi.frontend.objects.items.Item;
+import com.bonergi.frontend.objects.items.ItemType;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -78,6 +81,34 @@ public class BulletManager {
         }
         for (Bullet b : activeEnemyBullets) {
             if (!b.isDestroyed()) b.render(batch);
+        }
+    }
+
+    public void clearEnemyBullets(List<GameObject> entities) {
+        Iterator<Bullet> eIter = activeEnemyBullets.iterator();
+        while (eIter.hasNext()) {
+            Bullet bullet = eIter.next();
+            if (entities != null) {
+                Item pointItem = EntityFactory.createItem(bullet.getX(), bullet.getY(), ItemType.POINT);
+                entities.add(pointItem);
+            }
+            bullet.destroy();
+            eIter.remove();
+            enemyBulletPool.offer(bullet);
+        }
+    }
+
+    public void clearEnemyBullets() {
+        clearEnemyBullets(null);
+    }
+
+    public void clearPlayerBullets() {
+        Iterator<Bullet> pIter = activePlayerBullets.iterator();
+        while (pIter.hasNext()) {
+            Bullet bullet = pIter.next();
+            bullet.destroy();
+            pIter.remove();
+            playerBulletPool.offer(bullet);
         }
     }
 
