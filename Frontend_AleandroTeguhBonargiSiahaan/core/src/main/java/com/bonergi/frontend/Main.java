@@ -63,6 +63,9 @@ public class Main extends ApplicationAdapter {
             }
         }
 
+        // Remove items that have been collected
+        entities.removeIf(e -> e instanceof Item item && item.isCollected());
+
         // 3. Clear Screen
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
 

@@ -9,6 +9,7 @@ public class Item extends GameObject {
     private String itemType;
     private ItemType itemTypeEnum;
     private long scoreValue;
+    private boolean collected = false;
 
     public Item(float x, float y, String itemType) {
         this(x, y, 16, 16, 100f, itemType, 1000L);
@@ -65,5 +66,13 @@ public class Item extends GameObject {
 
     public void setScoreValue(long scoreValue) {
         this.scoreValue = scoreValue;
+    }
+
+    public boolean isCollected() {
+        return collected;
+    }
+
+    public void setCollected(boolean collected) {
+        this.collected = collected;
     }
 }

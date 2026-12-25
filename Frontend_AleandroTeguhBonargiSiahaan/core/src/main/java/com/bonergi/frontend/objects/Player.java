@@ -78,6 +78,9 @@ public class Player extends GameObject {
     }
 
     public void collectItem(Item item) {
+        if (item.isCollected()) {
+            return;
+        }
         ItemType type = item.getItemTypeEnum();
         if (type != null) {
             switch (type) {
@@ -105,6 +108,7 @@ public class Player extends GameObject {
             addScore(item.getScoreValue());
             System.out.println(name + " collected " + item.getItemType() + "!");
         }
+        item.setCollected(true);
     }
 
     public boolean isAlive() {

@@ -5,6 +5,8 @@ import com.bonergi.frontend.objects.Collidable;
 import com.bonergi.frontend.objects.Player;
 
 public class Boss extends Enemy {
+    private float collisionCooldown = 0f;
+
     public Boss(String name, int hp) {
         this(380, 400, name, hp);
     }
@@ -14,9 +16,15 @@ public class Boss extends Enemy {
     }
 
     @Override
+    public void update(float delta) {
+        collisionCooldown = Math.max(0f, collisionCooldown - delta);
+    }
+
+    @Override
     public void onCollision(Collidable other) {
-        if (other instanceof Player) {
+        if (other instanceof Player && collisionCooldown <= 0f) {
             System.out.println("Player touches boss");
+            collisionCooldown = 1.0f;
         }
     }
 }
