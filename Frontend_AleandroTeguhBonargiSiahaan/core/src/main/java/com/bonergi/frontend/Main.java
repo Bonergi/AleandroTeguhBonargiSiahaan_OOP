@@ -13,6 +13,8 @@ import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
 import com.bonergi.frontend.systems.AssetManager;
 import com.bonergi.frontend.systems.AudioManager;
+import com.bonergi.frontend.systems.BulletManager;
+import com.bonergi.frontend.systems.CollisionReferee;
 import com.bonergi.frontend.systems.EntityFactory;
 
 import java.util.ArrayList;
@@ -28,12 +30,17 @@ public class Main extends ApplicationAdapter {
     private Item powerItem;
     private Item pointItem;
     private List<GameObject> entities;
+    private BulletManager bulletManager;
+    private CollisionReferee collisionReferee;
+    private float enemyShootTimer = 0f;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
         fairy = new ArrayList<>();
         entities = new ArrayList<>();
+        bulletManager = new BulletManager();
+        collisionReferee = new CollisionReferee();
 
         AssetManager.getInstance().init();
         AudioManager.getInstance().init();
@@ -53,6 +60,16 @@ public class Main extends ApplicationAdapter {
         entities.add(pointItem);
     }
 
+    private void updateEnemyScheduler(float delta) {
+        enemyShootTimer += delta;
+        if (enemyShootTimer >= 1.5f) {
+            if (boss != null && !boss.isDestroyed()) {
+                boss.shootBullet(bulletManager);
+            }
+            enemyShootTimer = 0f;
+        }
+    }
+
     public <T extends GameObject> void updateAndClean(List<T> list, float delta, float screenWidth, float screenHeight) {
         Iterator<T> iterator = list.iterator();
         while (iterator.hasNext()) {
@@ -70,24 +87,16 @@ public class Main extends ApplicationAdapter {
         float delta = Gdx.graphics.getDeltaTime();
 
         if (Gdx.input != null && Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
-            entities.add(player.shootBullet());
+            player.shootBullet(bulletManager);
         }
+
+        updateEnemyScheduler(delta);
 
         updateAndClean(entities, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-        for (int i = 0; i < entities.size(); i++) {
-            for (int j = i + 1; j < entities.size(); j++) {
-                GameObject a = entities.get(i);
-                GameObject b = entities.get(j);
+        bulletManager.update(delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-                if (!a.isDestroyed() && !b.isDestroyed()) {
-                    if (a.getCoreHitbox().overlaps(b.getCoreHitbox())) {
-                        a.onCollision(b);
-                        b.onCollision(a);
-                    }
-                }
-            }
-        }
+        collisionReferee.resolveCollisions(player, entities, bulletManager);
 
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
 
@@ -97,6 +106,7 @@ public class Main extends ApplicationAdapter {
                 entity.render(batch);
             }
         }
+        bulletManager.render(batch);
         batch.end();
     }
 

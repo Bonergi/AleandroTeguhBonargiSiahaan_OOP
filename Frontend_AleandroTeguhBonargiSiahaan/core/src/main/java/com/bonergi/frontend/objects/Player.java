@@ -5,12 +5,15 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.bonergi.frontend.objects.bullets.Bullet;
 import com.bonergi.frontend.objects.enemies.Enemy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
+import com.bonergi.frontend.objects.patterns.ShootingPattern;
 import com.bonergi.frontend.systems.AssetManager;
 import com.bonergi.frontend.systems.AudioManager;
+import com.bonergi.frontend.systems.BulletManager;
 import com.bonergi.frontend.systems.EntityFactory;
 
 public class Player extends GameObject {
@@ -20,6 +23,7 @@ public class Player extends GameObject {
     private int spellCards;
     private long score;
     private int currentDir = 0;
+    private ShootingPattern shootingPattern;
 
     public Player(String name, int hp, int power, int spellCards) {
         this(280, 40, name, hp, power, spellCards);
@@ -81,6 +85,16 @@ public class Player extends GameObject {
     }
 
     @Override
+    public Rectangle getCoreHitbox() {
+        return new Rectangle(x + (width / 2f) - 4f, y + (height / 2f) - 4f, 8f, 8f);
+    }
+
+    @Override
+    public Rectangle getGrazeHitbox() {
+        return new Rectangle(x, y, width, height);
+    }
+
+    @Override
     public void onCollision(Collidable other) {
         if (other instanceof Item) {
             System.out.println("Player touches items");
@@ -105,11 +119,22 @@ public class Player extends GameObject {
         }
     }
 
-    public Bullet shootBullet() {
-        int damage = 10 + power;
-        System.out.println(name + " shoots bullet dealing " + damage + " DMG!");
+    public void shootBullet(BulletManager bulletManager) {
+        if (bulletManager == null) return;
         AudioManager.getInstance().playSfx("sfx_shoot", 0.35f);
-        return EntityFactory.createPlayerBullet(x + width / 2f - 8f, y + height, damage);
+        if (shootingPattern != null) {
+            shootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
+        } else {
+            bulletManager.spawnPlayerBullet(x + width / 2f - 8f, y + height, 0, 400f, 10 + power);
+        }
+    }
+
+    public ShootingPattern getShootingPattern() {
+        return shootingPattern;
+    }
+
+    public void setShootingPattern(ShootingPattern shootingPattern) {
+        this.shootingPattern = shootingPattern;
     }
 
     public void addScore(long points) {
