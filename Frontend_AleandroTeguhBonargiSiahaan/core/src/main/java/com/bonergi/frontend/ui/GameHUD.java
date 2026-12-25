@@ -22,6 +22,10 @@ public class GameHUD implements GameObserver {
     private int grazeCount;
     private int lives = 3;
 
+    private int currentStage = 1;
+    private String bossName = null;
+    private float bossHpRatio = -1f;
+    private String activeSpellName = null;
     private boolean stageClear = false;
     private String scoreboardStatus = null;
     private final List<String> leaderboardLines = new ArrayList<>();
@@ -52,6 +56,13 @@ public class GameHUD implements GameObserver {
     @Override
     public void onLivesChanged(int currentLives) { this.lives = currentLives; }
 
+    public void setStageInfo(int currentStage, String bossName, float bossHpRatio, String activeSpellName) {
+        this.currentStage = currentStage;
+        this.bossName = bossName;
+        this.bossHpRatio = bossHpRatio;
+        this.activeSpellName = activeSpellName;
+    }
+
     public void renderBackground() {
         if (Gdx.graphics != null && Gdx.gl != null) {
             if (shapeRenderer == null) {
@@ -65,6 +76,20 @@ public class GameHUD implements GameObserver {
             shapeRenderer.setColor(Color.DARK_GRAY);
             shapeRenderer.rect(432, 16, sidebarWidth, 448);
             shapeRenderer.end();
+
+            // Boss HP bar at top of playfield
+            if (bossHpRatio >= 0f && bossName != null) {
+                float barX = 44f;
+                float barY = 448f;
+                float barW = 360f;
+                float barH = 8f;
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+                shapeRenderer.setColor(Color.DARK_GRAY);
+                shapeRenderer.rect(barX, barY, barW, barH);
+                shapeRenderer.setColor(activeSpellName != null ? Color.CYAN : Color.RED);
+                shapeRenderer.rect(barX, barY, barW * Math.max(0f, Math.min(1f, bossHpRatio)), barH);
+                shapeRenderer.end();
+            }
         }
     }
 
@@ -80,20 +105,33 @@ public class GameHUD implements GameObserver {
                     glyphLayout = new GlyphLayout();
                 }
 
-                font.draw(batch, "=== TOUHOU PRACTICUM ===", 448, 445);
-                font.draw(batch, "HighScore: " + String.format("%09d", Math.max(score, 999990L)), 448, 415);
-                font.draw(batch, "Score:     " + String.format("%09d", score), 448, 385);
-                font.draw(batch, "Player:     " + (lives > 0 ? "★ ".repeat(lives) : "GAME OVER"), 448, 355);
-                font.draw(batch, "SpellCards: " + "★ ".repeat(Math.max(0, spellCards)), 448, 325);
-                font.draw(batch, "Power:     " + power + " / 128", 448, 295);
-                font.draw(batch, "Graze:     " + grazeCount, 448, 265);
+                String stageLabel = (currentStage == 2) ? "STAGE 2: CIRNO" : "STAGE 1: RUMIA";
+                font.draw(batch, stageLabel, 444, 452);
+                font.draw(batch, "HighScore: " + String.format("%09d", Math.max(score, 999990L)), 444, 424);
+                font.draw(batch, "Score:     " + String.format("%09d", score), 444, 396);
+                font.draw(batch, "Player:    " + (lives > 0 ? "★ ".repeat(lives) : "GAME OVER"), 444, 368);
+                font.draw(batch, "Bombs:     " + "★ ".repeat(Math.max(0, spellCards)), 444, 340);
+                font.draw(batch, "Power:     " + power + " / 128", 444, 312);
+                font.draw(batch, "Graze:     " + grazeCount, 444, 284);
 
-                font.draw(batch, "--- CONTROLS ---", 448, 215);
-                font.draw(batch, "Arrow / WASD : Move", 448, 185);
-                font.draw(batch, "Shift        : Focus Mode", 448, 155);
-                font.draw(batch, "Z / J        : Shoot", 448, 125);
-                font.draw(batch, "X / K        : SpellCard (Bomb)", 448, 95);
-                font.draw(batch, "R            : Restart (Clear/Over)", 448, 65);
+                font.draw(batch, "--- CONTROLS ---", 444, 240);
+                font.draw(batch, "WASD/Arrow: Move", 444, 214);
+                font.draw(batch, "Shift: Focus Mode", 444, 188);
+                font.draw(batch, "Z / J: Shoot", 444, 162);
+                font.draw(batch, "X / K: SpellCard", 444, 136);
+                font.draw(batch, "1 / 2: Stage 1 / 2", 444, 110);
+                font.draw(batch, "M: Mute Audio", 444, 84);
+                font.draw(batch, "R: Restart Run", 444, 58);
+
+                if (bossHpRatio >= 0f && bossName != null) {
+                    font.setColor(Color.WHITE);
+                    font.draw(batch, bossName, 44f, 444f);
+                    if (activeSpellName != null) {
+                        font.setColor(Color.CYAN);
+                        drawCenteredOnPlayfield(batch, activeSpellName, 434f);
+                        font.setColor(Color.WHITE);
+                    }
+                }
 
                 if (stageClear || lives <= 0) {
                     renderRunEndLeaderboard(batch);
@@ -104,7 +142,13 @@ public class GameHUD implements GameObserver {
 
     private void renderRunEndLeaderboard(SpriteBatch batch) {
         font.setColor(stageClear ? Color.GOLD : Color.SALMON);
-        drawCenteredOnPlayfield(batch, stageClear ? "=== STAGE 1 CLEAR! ===" : "=== GAME OVER ===", 360f);
+        String title;
+        if (stageClear) {
+            title = (currentStage == 2) ? "=== STAGE 2 CLEAR! ===" : "=== STAGE 1 CLEAR! ===";
+        } else {
+            title = "=== GAME OVER ===";
+        }
+        drawCenteredOnPlayfield(batch, title, 360f);
         font.setColor(Color.WHITE);
 
         drawCenteredOnPlayfield(batch, "--- LEADERBOARD ---", 320f);
@@ -114,7 +158,10 @@ public class GameHUD implements GameObserver {
         for (int i = 0; i < leaderboardLines.size(); i++) {
             drawCenteredOnPlayfield(batch, leaderboardLines.get(i), 265f - i * 24f);
         }
-        drawCenteredOnPlayfield(batch, "Press R to Restart", 120f);
+        String hint = (stageClear && currentStage == 1)
+                ? "Press 2 for Stage 2  |  R to Restart"
+                : "Press R to Restart  |  1/2 Stage Select";
+        drawCenteredOnPlayfield(batch, hint, 120f);
     }
 
     private void drawCenteredOnPlayfield(SpriteBatch batch, String text, float y) {

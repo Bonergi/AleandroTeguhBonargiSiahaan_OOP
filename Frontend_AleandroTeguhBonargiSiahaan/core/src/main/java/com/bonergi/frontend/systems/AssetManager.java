@@ -142,6 +142,22 @@ public class AssetManager {
         registerRegionFromSheet("item_point", "items.png", 16, 16, 0, 1);
         registerRegionFromSheet("item_bomb",  "items.png", 16, 16, 0, 3);
         registerRegionFromSheet("item_life",  "items.png", 16, 16, 0, 5);
+
+        // Stage 2: Boss Cirno animations (cirno.png: 64x64 per cell)
+        registerAnimationFromSheet("cirno_idle",  "cirno.png", 64, 64, 0, 0, 4, 0.18f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("cirno_left",  "cirno.png", 64, 64, 1, 0, 4, 0.15f, Animation.PlayMode.REVERSED);
+        registerAnimationFromSheet("cirno_right", "cirno.png", 64, 64, 2, 0, 4, 0.15f, Animation.PlayMode.NORMAL);
+
+        // Stage 2: Midboss Daiyousei animations (daiyousei.png: 64x64 per cell)
+        registerAnimationFromSheet("daiyousei_idle",  "daiyousei.png", 64, 64, 0, 0, 4, 0.18f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("daiyousei_left",  "daiyousei.png", 64, 64, 1, 0, 4, 0.15f, Animation.PlayMode.REVERSED);
+        registerAnimationFromSheet("daiyousei_right", "daiyousei.png", 64, 64, 2, 0, 4, 0.15f, Animation.PlayMode.NORMAL);
+
+        // Stage 2: Ice danmaku bullets (bullets_ice.png: 16x16 per cell)
+        registerRegionFromSheet("bullet_icicle_cyan",    "bullets_ice.png", 16, 16, 0, 0);
+        registerRegionFromSheet("bullet_icicle_white",   "bullets_ice.png", 16, 16, 0, 1);
+        registerRegionFromSheet("bullet_snowflake_blue", "bullets_ice.png", 16, 16, 0, 2);
+        registerRegionFromSheet("bullet_hail_cyan",      "bullets_ice.png", 16, 16, 0, 3);
     }
 
     public void dispose() {

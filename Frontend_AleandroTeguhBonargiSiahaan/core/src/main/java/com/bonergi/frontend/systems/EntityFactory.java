@@ -20,8 +20,12 @@ public class EntityFactory {
     }
 
     public static Boss createBoss(float x, float y, String name, int hp) {
+        return createBoss(x, y, name, hp, "boss_idle");
+    }
+
+    public static Boss createBoss(float x, float y, String name, int hp, String animKey) {
         Boss boss = new Boss(x, y, name, hp);
-        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation("boss_idle");
+        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation(animKey != null ? animKey : "boss_idle");
         boss.setAnimation(idleAnim);
         return boss;
     }

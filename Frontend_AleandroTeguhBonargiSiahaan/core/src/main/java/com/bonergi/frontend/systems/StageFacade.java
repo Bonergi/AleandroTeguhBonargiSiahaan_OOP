@@ -6,6 +6,7 @@ import com.bonergi.frontend.commands.Command;
 import com.bonergi.frontend.commands.InputHandler;
 import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.Player;
+import com.bonergi.frontend.objects.enemies.Boss;
 import com.bonergi.frontend.observers.GameObserver;
 import com.bonergi.frontend.states.StageClearState;
 
@@ -23,6 +24,7 @@ public class StageFacade {
     private final InputHandler inputHandler = new InputHandler();
     private final Player player;
     private LevelWaveManager waveManager;
+    private int currentStage = 1;
 
     public StageFacade(GameObserver hud) {
         this.player = EntityFactory.createPlayer(200, 50, "Reimu Hakurei", 100, 0, 3);
@@ -32,7 +34,24 @@ public class StageFacade {
         this.entities.add(player);
         this.bulletManager.setEntities(entities);
         this.inputHandler.setEntities(entities);
-        this.waveManager = new LevelWaveManager(entities, bulletManager, player);
+        this.waveManager = new LevelWaveManager(entities, bulletManager, player, 1);
+    }
+
+    public void startStage(int stageNumber, boolean keepProgress) {
+        this.currentStage = (stageNumber == 2) ? 2 : 1;
+        entities.clear();
+        bulletManager.clearEnemyBullets();
+        bulletManager.clearPlayerBullets();
+        entities.add(player);
+        if (!keepProgress) {
+            player.resetGame();
+        } else {
+            player.setActive(true);
+            player.setX(200f);
+            player.setY(50f);
+        }
+        AudioManager.getInstance().playBgm(this.currentStage == 2 ? "bgm_stage2" : "bgm_stage1", true);
+        waveManager = new LevelWaveManager(entities, bulletManager, player, this.currentStage);
     }
 
     public void update(float delta) {
@@ -54,12 +73,7 @@ public class StageFacade {
     }
 
     public void restart() {
-        entities.clear();
-        bulletManager.clearEnemyBullets();
-        bulletManager.clearPlayerBullets();
-        entities.add(player);
-        player.resetGame();
-        waveManager = new LevelWaveManager(entities, bulletManager, player);
+        startStage(currentStage, false);
     }
 
     public void render(SpriteBatch batch) {
@@ -75,13 +89,11 @@ public class StageFacade {
         player.renderFocusIndicator(shapeRenderer);
     }
 
-    public boolean isGameOver() {
-        return player.isGameOver();
-    }
-
-    public long getScore() {
-        return player.getScore();
-    }
+    public boolean isGameOver() { return player.isGameOver(); }
+    public long getScore() { return player.getScore(); }
+    public int getCurrentStage() { return currentStage; }
+    public Boss getBoss() { return waveManager != null ? waveManager.getBoss() : null; }
+    public String getActiveSpellName() { return waveManager != null ? waveManager.getActiveSpellName() : null; }
 
     public <T extends GameObject> void updateAndClean(List<T> list, float delta, float screenWidth, float screenHeight) {
         Iterator<T> iterator = list.iterator();

@@ -29,15 +29,21 @@ public abstract class NonSpellState implements WaveState {
     protected abstract float getTimeoutSeconds();
     protected abstract WaveState createNextState();
 
+    protected String getBossName() { return "Rumia"; }
+    protected String getBossAnimKey() { return "boss_idle"; }
+    protected float getSpawnX() { return 320f; }
+    protected float getSpawnY() { return 464f; }
     protected float getIntroSeconds() { return 0f; }
     protected boolean isCollidableDuringIntro() { return true; }
     protected EntityMovementPattern createIntroMovement(Boss boss) { return new FixedMovement(); }
+    protected void onPhaseEnd(LevelWaveManager manager, Boss boss) {}
 
     @Override
     public void onEnter(LevelWaveManager manager) {
+        manager.setActiveSpellName(null);
         Boss boss = manager.getBoss();
         if (boss == null || boss.isDestroyed()) {
-            boss = manager.spawnBoss(320f, 464f, "Rumia", getPhaseLife());
+            boss = manager.spawnBoss(getSpawnX(), getSpawnY(), getBossName(), getPhaseLife(), getBossAnimKey());
         }
         boss.setLife(getPhaseLife());
         boss.setSurvivesAtZeroHp(true);
@@ -84,6 +90,7 @@ public abstract class NonSpellState implements WaveState {
             if (bulletManager != null) {
                 bulletManager.clearEnemyBullets();
             }
+            onPhaseEnd(manager, boss);
             WaveState next = createNextState();
             manager.setState(next);
         }

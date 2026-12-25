@@ -8,6 +8,7 @@ import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
 import com.bonergi.frontend.states.FairyWaveState;
 import com.bonergi.frontend.states.WaveState;
+import com.bonergi.frontend.states.stage2.Stage2FairyWave1State;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,12 +21,19 @@ public class LevelWaveManager {
     private Fairy fairy;
     private List<Fairy> fairies = new ArrayList<>();
     private WaveState currentState;
+    private int currentStage = 1;
+    private String activeSpellName = null;
 
     public LevelWaveManager(List<GameObject> entities, BulletManager bulletManager, Player player) {
+        this(entities, bulletManager, player, 1);
+    }
+
+    public LevelWaveManager(List<GameObject> entities, BulletManager bulletManager, Player player, int startStage) {
         this.entities = entities;
         this.bulletManager = bulletManager;
         this.player = player;
-        setState(new FairyWaveState());
+        this.currentStage = startStage;
+        setState(startStage == 2 ? new Stage2FairyWave1State() : new FairyWaveState());
     }
 
     public LevelWaveManager(List<GameObject> entities, BulletManager bulletManager, Boss boss, Fairy fairy) {
@@ -65,7 +73,11 @@ public class LevelWaveManager {
     }
 
     public Boss spawnBoss(float x, float y, String name, int hp) {
-        Boss b = EntityFactory.createBoss(x, y, name, hp);
+        return spawnBoss(x, y, name, hp, "boss_idle");
+    }
+
+    public Boss spawnBoss(float x, float y, String name, int hp, String animKey) {
+        Boss b = EntityFactory.createBoss(x, y, name, hp, animKey);
         if (entities != null && !entities.contains(b)) {
             entities.add(b);
         }
@@ -98,4 +110,7 @@ public class LevelWaveManager {
     public Fairy getFairy() { return fairy; }
     public List<Fairy> getFairies() { return fairies; }
     public WaveState getCurrentState() { return currentState; }
+    public int getCurrentStage() { return currentStage; }
+    public String getActiveSpellName() { return activeSpellName; }
+    public void setActiveSpellName(String activeSpellName) { this.activeSpellName = activeSpellName; }
 }
