@@ -1,0 +1,2 @@
+spring.application.name=Netlab-BulletHellShootEmUp-BE-Aleandro
+spring.datasource.url=jdbc:postgresql://<HOST>/<DB>?user=<USER>&password=<PASSWORD>&sslmode=require&channelBinding=require
