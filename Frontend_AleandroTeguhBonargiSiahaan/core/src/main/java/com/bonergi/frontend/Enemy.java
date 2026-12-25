@@ -1,33 +1,70 @@
 package com.bonergi.frontend;
 
-public class Enemy {
-    public String name;
-    public int hp;
-    public int maxHp;
+import com.badlogic.gdx.graphics.Color;
+
+public class Enemy extends GameObject {
+    private String name;
+    private int hp;
+    private int maxHp;
+    protected long scoreValue;
 
     public Enemy(String name, int hp) {
+        this(200, 380, 24, 24, Color.PINK, name, hp, 100L);
+    }
+
+    public Enemy(float x, float y, float width, float height, Color color, String name, int hp, long scoreValue) {
+        super(x, y, width, height, 0, color);
         this.name = name;
         this.hp = hp;
         this.maxHp = hp;
+        this.scoreValue = scoreValue;
     }
 
-    public void takeDamage(int damage) {
-        this.hp -= damage;
-        if (this.hp < 0) {
-            this.hp = 0;
+    public boolean takeDamage(int damage) {
+        boolean wasAlive = isAlive();
+        setHp(getHp() - damage);
+        System.out.println(getName() + " took " + damage + " damage! HP: " + getHp() + "/" + getMaxHp());
+        if (wasAlive && getHp() == 0) {
+            System.out.println(getName() + " was defeated!");
+            return true;
         }
-        System.out.println(name + " took " + damage + " damage! HP: " + this.hp + "/" + this.maxHp);
-        if (this.hp == 0) {
-            System.out.println(name + " was defeated!");
-        }
+        return false;
     }
 
     public void attack(Player player, int damage) {
-        System.out.println(name + " unleashes bullet barrage on " + player.name + "!");
+        System.out.println(getName() + " unleashes bullet barrage on " + player.getName() + "!");
         player.takeDamage(damage);
     }
 
     public boolean isAlive() {
-        return hp > 0;
+        return getHp() > 0;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getHp() {
+        return hp;
+    }
+
+    public void setHp(int hp) {
+        this.hp = Math.max(0, hp);
+    }
+
+    public int getMaxHp() {
+        return maxHp;
+    }
+
+    public long getScoreValue() {
+        return scoreValue;
+    }
+
+    public void setScoreValue(long scoreValue) {
+        this.scoreValue = scoreValue;
     }
 }
