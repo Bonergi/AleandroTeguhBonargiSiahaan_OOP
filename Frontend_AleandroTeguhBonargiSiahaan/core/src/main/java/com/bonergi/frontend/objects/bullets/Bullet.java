@@ -6,6 +6,7 @@ import com.bonergi.frontend.objects.BulletType;
 import com.bonergi.frontend.objects.Collidable;
 import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.enemies.Enemy;
+import com.bonergi.frontend.objects.patterns.bulletStrategy.BulletMovementPattern;
 
 public class Bullet extends GameObject {
     private BulletType bulletType;
@@ -15,6 +16,7 @@ public class Bullet extends GameObject {
     private float angle = 90f;
     private boolean isPlayerBullet;
     private boolean grazed;
+    private BulletMovementPattern movementPattern;
 
     public Bullet(float x, float y, BulletType bulletType, int damage) {
         super(x, y, 16, 16, 400f, Color.YELLOW);
@@ -51,13 +53,18 @@ public class Bullet extends GameObject {
         this.active = true;
         this.stateTime = 0f;
         this.grazed = false;
+        this.movementPattern = null;
     }
 
     @Override
     public void update(float delta) {
         super.update(delta);
-        this.x += vx * delta;
-        this.y += vy * delta;
+        if (movementPattern != null) {
+            movementPattern.move(this, delta);
+        } else {
+            this.x += vx * delta;
+            this.y += vy * delta;
+        }
     }
 
     @Override
@@ -114,5 +121,13 @@ public class Bullet extends GameObject {
 
     public void setGrazed(boolean grazed) {
         this.grazed = grazed;
+    }
+
+    public BulletMovementPattern getMovementPattern() {
+        return movementPattern;
+    }
+
+    public void setMovementPattern(BulletMovementPattern movementPattern) {
+        this.movementPattern = movementPattern;
     }
 }

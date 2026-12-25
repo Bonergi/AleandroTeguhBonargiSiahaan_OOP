@@ -1,11 +1,13 @@
 package com.bonergi.frontend.objects.enemies;
 
 import com.badlogic.gdx.graphics.Color;
-import com.bonergi.frontend.objects.GameObject;
+import com.bonergi.frontend.objects.EntityShooter;
 import com.bonergi.frontend.objects.Player;
+import com.bonergi.frontend.objects.patterns.ShootingPattern;
+import com.bonergi.frontend.objects.patterns.entityStrategy.EntityMovementPattern;
 import com.bonergi.frontend.systems.AudioManager;
 
-public class Enemy extends GameObject {
+public class Enemy extends EntityShooter {
     protected String name;
     protected int hp;
     protected int maxHp;
@@ -17,6 +19,15 @@ public class Enemy extends GameObject {
 
     public Enemy(float x, float y, float width, float height, Color color, String name, int hp, long scoreValue) {
         super(x, y, width, height, 0, color);
+        this.name = name;
+        this.hp = hp;
+        this.maxHp = hp;
+        this.scoreValue = scoreValue;
+    }
+
+    public Enemy(float x, float y, float width, float height, Color color, String name, int hp, long scoreValue,
+                 ShootingPattern shootingPattern, EntityMovementPattern movementPattern) {
+        super(x, y, width, height, 0, color, shootingPattern, movementPattern);
         this.name = name;
         this.hp = hp;
         this.maxHp = hp;
@@ -45,31 +56,14 @@ public class Enemy extends GameObject {
         return getHp() > 0;
     }
 
-    public String getName() {
-        return name;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public int getHp() { return hp; }
+    public void setHp(int hp) { this.hp = Math.max(0, hp); }
 
-    public int getHp() {
-        return hp;
-    }
+    public int getMaxHp() { return maxHp; }
 
-    public void setHp(int hp) {
-        this.hp = Math.max(0, hp);
-    }
-
-    public int getMaxHp() {
-        return maxHp;
-    }
-
-    public long getScoreValue() {
-        return scoreValue;
-    }
-
-    public void setScoreValue(long scoreValue) {
-        this.scoreValue = scoreValue;
-    }
+    public long getScoreValue() { return scoreValue; }
+    public void setScoreValue(long scoreValue) { this.scoreValue = scoreValue; }
 }

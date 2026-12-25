@@ -13,6 +13,10 @@ import com.bonergi.frontend.objects.enemies.Boss;
 import com.bonergi.frontend.objects.enemies.Fairy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
+import com.bonergi.frontend.objects.patterns.entityStrategy.SCurveMovement;
+import com.bonergi.frontend.objects.patterns.entityStrategy.TargetPointMovement;
+import com.bonergi.frontend.objects.patterns.shootingStrategy.AlternatingRingShot;
+import com.bonergi.frontend.objects.patterns.shootingStrategy.SpreadShot;
 import com.bonergi.frontend.systems.AssetManager;
 import com.bonergi.frontend.systems.AudioManager;
 import com.bonergi.frontend.systems.BulletManager;
@@ -37,7 +41,13 @@ public class Main extends ApplicationAdapter {
     private CollisionReferee collisionReferee;
     private InputHandler inputHandler;
     private GameHUD gameHUD;
+
     private float enemyShootTimer = 0f;
+    private float phaseTimer = 0f;
+    private int currentPhase = 0;
+
+    private float waveTimer = 0f;
+    private int wave1SpawnIndex = 0;
 
     @Override
     public void create() {
@@ -54,30 +64,66 @@ public class Main extends ApplicationAdapter {
         AudioManager.getInstance().playBgm("bgm_stage1", true);
 
         player = EntityFactory.createPlayer(200, 50, "Reimu Hakurei", 100, 15, 3);
-        fairy.add(EntityFactory.createFairy(150, 380, "Red Fairy", 20));
-        fairy.add(EntityFactory.createFairy(250, 380, "Blue Fairy", 20, "fairy_idle_blue"));
-        boss = EntityFactory.createBoss(250, 400, "Rumia", 150);
+        boss = EntityFactory.createBoss(200, 420, "Rumia", 150);
         powerItem = EntityFactory.createItem(180, 450, ItemType.POWER);
         pointItem = EntityFactory.createItem(220, 480, ItemType.POINT);
 
         player.registerObserver(gameHUD);
 
         entities.add(player);
-        entities.addAll(fairy);
         entities.add(boss);
         entities.add(powerItem);
         entities.add(pointItem);
 
+        bulletManager.setEntities(entities);
         inputHandler.setEntities(entities);
+
+        boss.setMovementPattern(new TargetPointMovement(200f, 420f, 150f));
+        boss.setShootingPattern(new SpreadShot(220f, 5, 25f, 10, player, "bullet_danmaku_red"));
+    }
+
+    private void updateFairyWave(float delta) {
+        float[] spawnX = {60f, 68f, 76f, 84f, 92f};
+        waveTimer += delta;
+        if (wave1SpawnIndex < spawnX.length && waveTimer >= 1.0f + wave1SpawnIndex * 0.267f) {
+            float x = spawnX[wave1SpawnIndex++];
+            Fairy f = EntityFactory.createFairy(x, 480f, "Left S-Curve Fairy", 8, "fairy_idle_blue");
+            f.setMovementPattern(new SCurveMovement(130f, (float) Math.toRadians(270), false));
+            f.setShootingPattern(null);
+            fairy.add(f);
+            entities.add(f);
+        }
+    }
+
+    private void resetFairyWave() {
+        waveTimer = 0f;
+        wave1SpawnIndex = 0;
     }
 
     private void updateEnemyScheduler(float delta) {
+        updateFairyWave(delta);
+        fairy.removeIf(f -> f.isDestroyed() || f.isOffScreen(416, 560));
+
         enemyShootTimer += delta;
-        if (enemyShootTimer >= 1.5f) {
-            if (boss != null && !boss.isDestroyed()) {
-                boss.shootBullet(bulletManager);
-            }
+        if (enemyShootTimer >= 1.5f && boss != null && !boss.isDestroyed()) {
+            boss.shootBullet(bulletManager);
             enemyShootTimer = 0f;
+        }
+
+        phaseTimer += delta;
+        if (phaseTimer >= 4.0f && boss != null && !boss.isDestroyed()) {
+            phaseTimer = 0f;
+            currentPhase = (currentPhase + 1) % 2;
+
+            if (currentPhase == 0) {
+                boss.setMovementPattern(new TargetPointMovement(120f, 420f, 150f));
+                boss.setShootingPattern(new SpreadShot(220f, 5, 25f, 10, player, "bullet_danmaku_red"));
+                System.out.println("[Boss Strategy] Rumia shifted to Upper Left with Aimed SpreadShot!");
+            } else {
+                boss.setMovementPattern(new TargetPointMovement(280f, 420f, 150f));
+                boss.setShootingPattern(new AlternatingRingShot(180f, 16, 10));
+                System.out.println("[Boss Strategy] Rumia shifted to Upper Right with AlternatingRingShot!");
+            }
         }
     }
 
@@ -86,17 +132,23 @@ public class Main extends ApplicationAdapter {
         entities.clear();
         bulletManager.clearEnemyBullets();
         bulletManager.clearPlayerBullets();
+        fairy.clear();
+        resetFairyWave();
+
+        currentPhase = 0;
+        phaseTimer = 0f;
+        enemyShootTimer = 0f;
+
         entities.add(player);
         player.resetGame();
 
-        fairy.clear();
-        fairy.add(EntityFactory.createFairy(150, 380, "Red Fairy", 20));
-        fairy.add(EntityFactory.createFairy(250, 380, "Blue Fairy", 20, "fairy_idle_blue"));
-        boss = EntityFactory.createBoss(250, 400, "Rumia", 150);
+        boss = EntityFactory.createBoss(200, 420, "Rumia", 150);
+        boss.setMovementPattern(new TargetPointMovement(200f, 420f, 150f));
+        boss.setShootingPattern(new SpreadShot(220f, 5, 25f, 10, player, "bullet_danmaku_red"));
+
         powerItem = EntityFactory.createItem(180, 450, ItemType.POWER);
         pointItem = EntityFactory.createItem(220, 480, ItemType.POINT);
 
-        entities.addAll(fairy);
         entities.add(boss);
         entities.add(powerItem);
         entities.add(pointItem);
@@ -108,7 +160,6 @@ public class Main extends ApplicationAdapter {
             T entity = iterator.next();
             entity.update(delta);
             if (entity.isOffScreen(screenWidth, screenHeight) || entity.isDestroyed()) {
-                System.out.println("Removed via Generic Iterator: " + entity.getClass().getSimpleName());
                 iterator.remove();
             }
         }
@@ -118,33 +169,22 @@ public class Main extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
 
-        // 0. Restart Game on 'R' key when Game Over
         if (Gdx.input != null && Gdx.input.isKeyJustPressed(Input.Keys.R) && player.isGameOver()) {
             restartGame();
         }
 
-        // 1. Process player inputs via Command Pattern
         List<Command> commands = inputHandler.handleInput(delta);
         for (Command command : commands) {
             command.execute(player, bulletManager);
         }
 
-        // 2. Boss shooting scheduler
         updateEnemyScheduler(delta);
-
-        // 3. Generic update & clean within playfield (416, 560)
         updateAndClean(entities, delta, 416, 560);
-
-        // 4. Update & recycle bullet pool within playfield (416, 560)
         bulletManager.update(delta, 416, 560);
-
-        // 5. Resolve collisions via Mediator Pattern
         collisionReferee.resolveCollisions(player, entities, bulletManager);
 
-        // 6. Clear screen
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
 
-        // 7. Render entities, pooled bullets, and Observer GameHUD text
         batch.begin();
         for (GameObject entity : entities) {
             if (!entity.isDestroyed()) {
@@ -155,19 +195,14 @@ public class Main extends ApplicationAdapter {
         gameHUD.render(batch);
         batch.end();
 
-        // 8. Render UI frames and Focus Mode Core Hitbox indicator on top
         gameHUD.renderBackground();
         player.renderFocusIndicator(gameHUD.getShapeRenderer());
     }
 
     @Override
     public void dispose() {
-        if (batch != null) {
-            batch.dispose();
-        }
-        if (gameHUD != null) {
-            gameHUD.dispose();
-        }
+        if (batch != null) batch.dispose();
+        if (gameHUD != null) gameHUD.dispose();
         AssetManager.getInstance().dispose();
         AudioManager.getInstance().dispose();
     }

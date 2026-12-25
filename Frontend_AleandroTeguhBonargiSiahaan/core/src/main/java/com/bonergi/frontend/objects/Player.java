@@ -10,6 +10,12 @@ import com.bonergi.frontend.objects.enemies.Enemy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
 import com.bonergi.frontend.objects.patterns.ShootingPattern;
+import com.bonergi.frontend.objects.patterns.bulletStrategy.HomingBulletMovement;
+import com.bonergi.frontend.objects.patterns.entityStrategy.FixedMovement;
+import com.bonergi.frontend.objects.patterns.shootingStrategy.CompositeShootingPattern;
+import com.bonergi.frontend.objects.patterns.shootingStrategy.FrontShot;
+import com.bonergi.frontend.objects.patterns.shootingStrategy.SideShot;
+import com.bonergi.frontend.objects.patterns.shootingStrategy.SpreadShot;
 import com.bonergi.frontend.observers.GameObserver;
 import com.bonergi.frontend.systems.AssetManager;
 import com.bonergi.frontend.systems.AudioManager;
@@ -18,7 +24,7 @@ import com.bonergi.frontend.systems.BulletManager;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Player extends GameObject {
+public class Player extends EntityShooter {
     private String name;
     private int hp;
     private int lives = 3;
@@ -26,13 +32,17 @@ public class Player extends GameObject {
     private int spellCards;
     private long score;
     private int currentDir = 0;
-    private ShootingPattern shootingPattern;
 
     private int grazeCount = 0;
     private boolean focused = false;
-    private float shootTimer = 0.1f;
-    private float shootCooldown = 0.1f;
+    private float shootCooldown = 5f / 60f;
+    private float shootTimer = shootCooldown;
+    private float homingCooldown = 30f / 60f;
+    private float homingShootTimer = homingCooldown;
     private float invulnerableTimer = 0f;
+
+    private ShootingPattern mainShootingPattern;
+    private ShootingPattern sideShootingPattern;
 
     private final List<GameObserver> observers = new ArrayList<>();
 
@@ -41,12 +51,76 @@ public class Player extends GameObject {
     }
 
     public Player(float x, float y, String name, int hp, int power, int spellCards) {
-        super(x, y, 32, 48, 200f, Color.RED);
+        super(x, y, 32, 48, 240f, Color.RED);
         this.name = name;
         this.hp = hp;
         this.power = power;
         this.spellCards = spellCards;
         this.score = 0L;
+        setMovementPattern(new FixedMovement());
+        updatePowerStrategy();
+    }
+
+    public void updatePowerStrategy() {
+        float spreadAngle = focused ? 4f : 18f;
+        float dualSpreadAngle = focused ? 3f : 12f;
+        float sideHOffset = focused ? 8f : 24f;
+        float sideVOffset = focused ? 16f : -16f;
+        float leftAngle = focused ? 100f : 120f;
+        float rightAngle = focused ? 80f : 60f;
+
+        float normalSpeed = 720f;
+        float homingSpeed = 500f;
+
+        if (power < 8) {
+            mainShootingPattern = new FrontShot(normalSpeed, 48);
+            sideShootingPattern = null;
+            homingCooldown = 30f / 60f;
+        } else if (power < 16) {
+            mainShootingPattern = new FrontShot(normalSpeed, 48);
+            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            homingCooldown = 30f / 60f;
+        } else if (power < 32) {
+            mainShootingPattern = new SpreadShot(normalSpeed, 2, dualSpreadAngle, 30, 8f, null, null, null);
+            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            homingCooldown = 30f / 60f;
+        } else if (power < 48) {
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
+            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            homingCooldown = 30f / 60f;
+        } else if (power < 64) {
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
+            sideShootingPattern = new SideShot(homingSpeed, 12, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
+            homingCooldown = 15f / 60f;
+        } else if (power < 80) {
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
+            sideShootingPattern = new CompositeShootingPattern(
+                    new SideShot(homingSpeed, 9, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                    new SideShot(homingSpeed, 12, sideHOffset + 4f, sideVOffset, leftAngle + 30f, rightAngle - 30f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+            );
+            homingCooldown = 15f / 60f;
+        } else if (power < 128) {
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26);
+            sideShootingPattern = new CompositeShootingPattern(
+                    new SideShot(homingSpeed, 8, sideHOffset, sideVOffset, leftAngle - 10f, rightAngle + 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                    new SideShot(homingSpeed, 8, sideHOffset + 4f, sideVOffset, leftAngle + 10f, rightAngle - 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+            );
+            homingCooldown = 15f / 60f;
+        } else {
+            mainShootingPattern = new SpreadShot(normalSpeed, 4, spreadAngle * 1.2f, 24, 16f, null, null, null);
+            sideShootingPattern = new CompositeShootingPattern(
+                    new SideShot(homingSpeed, 8, sideHOffset, sideVOffset, leftAngle - 10f, rightAngle + 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                    new SideShot(homingSpeed, 8, sideHOffset + 4f, sideVOffset, leftAngle + 10f, rightAngle - 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                    new SideShot(homingSpeed, 8, sideHOffset + 8f, sideVOffset, leftAngle + 30f, rightAngle - 30f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+            );
+            homingCooldown = 15f / 60f;
+        }
+
+        if (sideShootingPattern != null) {
+            setShootingPattern(new CompositeShootingPattern(mainShootingPattern, sideShootingPattern));
+        } else {
+            setShootingPattern(mainShootingPattern);
+        }
     }
 
     public void registerObserver(GameObserver observer) {
@@ -93,6 +167,12 @@ public class Player extends GameObject {
     public void update(float delta) {
         super.update(delta);
         shootTimer += delta;
+        homingShootTimer += delta;
+
+        if (shootTimer > 0.15f) {
+            shootTimer = shootCooldown;
+            homingShootTimer = homingCooldown;
+        }
 
         if (invulnerableTimer > 0f) {
             invulnerableTimer -= delta;
@@ -242,6 +322,7 @@ public class Player extends GameObject {
         this.invulnerableTimer = 3.0f;
         this.power = Math.max(10, this.power - 16);
         this.spellCards = 3;
+        updatePowerStrategy();
         notifyHpChanged();
         notifyPowerChanged();
         notifySpellCardsChanged();
@@ -258,6 +339,7 @@ public class Player extends GameObject {
         this.x = 200;
         this.y = 50;
         this.invulnerableTimer = 3.0f;
+        updatePowerStrategy();
         notifyLivesChanged();
         notifyHpChanged();
         notifyPowerChanged();
@@ -275,29 +357,49 @@ public class Player extends GameObject {
         }
     }
 
+    @Override
     public void shootBullet(BulletManager bulletManager) {
         if (bulletManager == null) return;
         if (shootTimer >= shootCooldown) {
             AudioManager.getInstance().playSfx("sfx_shoot", 0.35f);
-            if (shootingPattern != null) {
+            if (mainShootingPattern != null) {
+                mainShootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
+            } else if (shootingPattern != null) {
                 shootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
             } else {
                 bulletManager.spawnPlayerBullet(x + width / 2f - 8f, y + height, 0, 400f, 10 + power);
             }
             shootTimer = 0f;
         }
+
+        if (sideShootingPattern != null && homingShootTimer >= homingCooldown) {
+            sideShootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
+            homingShootTimer = 0f;
+        }
     }
 
     public void useBomb(BulletManager bulletManager, List<GameObject> entities) {
         if (spellCards > 0) {
             spellCards--;
-            notifySpellCardsChanged();
             invulnerableTimer = 5.0f;
+            notifySpellCardsChanged();
             AudioManager.getInstance().playSfx("sfx_bomb", 0.8f);
             if (bulletManager != null) {
                 bulletManager.clearEnemyBullets(entities);
+
+                GameObject target = null;
+                if (entities != null) {
+                    for (GameObject obj : entities) {
+                        if (obj instanceof Enemy enemy && !enemy.isDestroyed()) {
+                            target = enemy;
+                            break;
+                        }
+                    }
+                }
+
+                bulletManager.spawnBombOrbs(x + width / 2f, y + height / 2f, target, entities);
             }
-            System.out.println(name + " unleashes SPELL CARD (Fantasy Seal)! All enemy bullets cleared!");
+            System.out.println(name + " unleashes SPELL CARD: Spirit Sign Fantasy Seal! All enemy bullets cleared & 8 homing orbs launched!");
         } else {
             System.out.println("No Spell Cards (Bombs) remaining!");
         }
@@ -330,6 +432,7 @@ public class Player extends GameObject {
             switch (type) {
                 case POWER -> {
                     this.power += type.getPowerBonus();
+                    updatePowerStrategy();
                     notifyPowerChanged();
                     addScore(item.getScoreValue());
                     System.out.println(name + " collected POWER item! Power increased to " + power);
@@ -363,21 +466,10 @@ public class Player extends GameObject {
         AudioManager.getInstance().playSfx("sfx_item_pickup", 0.6f);
     }
 
-    public boolean isAlive() {
-        return this.hp > 0 && this.lives > 0 && !isDestroyed();
-    }
-
-    public boolean isGameOver() {
-        return this.lives <= 0;
-    }
-
-    public boolean isInvulnerable() {
-        return invulnerableTimer > 0f;
-    }
-
-    public float getInvulnerableTimer() {
-        return invulnerableTimer;
-    }
+    public boolean isAlive() { return this.hp > 0 && this.lives > 0 && !isDestroyed(); }
+    public boolean isGameOver() { return this.lives <= 0; }
+    public boolean isInvulnerable() { return invulnerableTimer > 0f; }
+    public float getInvulnerableTimer() { return invulnerableTimer; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -397,6 +489,7 @@ public class Player extends GameObject {
     public int getPower() { return power; }
     public void setPower(int power) {
         this.power = power;
+        updatePowerStrategy();
         notifyPowerChanged();
     }
 
@@ -409,10 +502,17 @@ public class Player extends GameObject {
     public long getScore() { return score; }
 
     public boolean isFocused() { return focused; }
-    public void setFocused(boolean focused) { this.focused = focused; }
+    public void setFocused(boolean focused) {
+        if (this.focused != focused) {
+            this.focused = focused;
+            updatePowerStrategy();
+        }
+    }
 
     public int getGrazeCount() { return grazeCount; }
 
-    public ShootingPattern getShootingPattern() { return shootingPattern; }
-    public void setShootingPattern(ShootingPattern shootingPattern) { this.shootingPattern = shootingPattern; }
+    public ShootingPattern getMainShootingPattern() { return mainShootingPattern; }
+    public ShootingPattern getSideShootingPattern() { return sideShootingPattern; }
+    public float getShootCooldown() { return shootCooldown; }
+    public float getHomingCooldown() { return homingCooldown; }
 }
