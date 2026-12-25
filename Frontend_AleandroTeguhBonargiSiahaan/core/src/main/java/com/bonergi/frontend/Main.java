@@ -3,7 +3,7 @@ package com.bonergi.frontend;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.Player;
@@ -11,15 +11,18 @@ import com.bonergi.frontend.objects.enemies.Boss;
 import com.bonergi.frontend.objects.enemies.Fairy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
+import com.bonergi.frontend.systems.AssetManager;
+import com.bonergi.frontend.systems.EntityFactory;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 public class Main extends ApplicationAdapter {
-    private ShapeRenderer shapeRenderer;
+    private SpriteBatch batch;
 
     private Player player;
-    private Fairy fairy;
+    private List<Fairy> fairy;
     private Boss boss;
     private Item powerItem;
     private Item pointItem;
@@ -27,17 +30,21 @@ public class Main extends ApplicationAdapter {
 
     @Override
     public void create() {
-        shapeRenderer = new ShapeRenderer();
+        batch = new SpriteBatch();
+        fairy = new ArrayList<>();
         entities = new ArrayList<>();
 
-        player = new Player(280, 40, "Reimu Hakurei", 100, 15, 3);
-        fairy = new Fairy(150, 380, "Stage 1 Fairy", 20);
-        boss = new Boss(380, 400, "Cirno (Stage 2 Boss)", 150);
-        powerItem = new Item(200, 450, 16, 16, 80f, ItemType.POWER, 500L);
-        pointItem = new Item(320, 480, 12, 12, 120f, ItemType.POINT, 1000L);
+        AssetManager.getInstance().init();
+
+        player = EntityFactory.createPlayer(280, 40, "Reimu Hakurei", 100, 15, 3);
+        fairy.add(EntityFactory.createFairy(150, 380, "Red Fairy", 20));
+        fairy.add(EntityFactory.createFairy(250, 380, "Blue Fairy", 20, "fairy_idle_blue"));
+        boss = EntityFactory.createBoss(380, 400, "Rumia", 150);
+        powerItem = EntityFactory.createItem(200, 450, ItemType.POWER);
+        pointItem = EntityFactory.createItem(320, 480, ItemType.POINT);
 
         entities.add(player);
-        entities.add(fairy);
+        entities.addAll(fairy);
         entities.add(boss);
         entities.add(powerItem);
         entities.add(pointItem);
@@ -59,15 +66,12 @@ public class Main extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
 
-        // 1. Spawn player bullet when Z is just pressed
         if (Gdx.input != null && Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
             entities.add(player.shootBullet());
         }
 
-        // 2. Generic update and cleanup via Iterator Pattern
         updateAndClean(entities, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-        // 3. Collision detection between active entities
         for (int i = 0; i < entities.size(); i++) {
             for (int j = i + 1; j < entities.size(); j++) {
                 GameObject a = entities.get(i);
@@ -84,19 +88,20 @@ public class Main extends ApplicationAdapter {
 
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
 
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        batch.begin();
         for (GameObject entity : entities) {
             if (!entity.isDestroyed()) {
-                entity.render(shapeRenderer);
+                entity.render(batch);
             }
         }
-        shapeRenderer.end();
+        batch.end();
     }
 
     @Override
     public void dispose() {
-        if (shapeRenderer != null) {
-            shapeRenderer.dispose();
+        if (batch != null) {
+            batch.dispose();
         }
+        AssetManager.getInstance().dispose();
     }
 }

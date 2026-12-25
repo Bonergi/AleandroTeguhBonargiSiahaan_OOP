@@ -12,11 +12,12 @@ public class Boss extends Enemy {
     }
 
     public Boss(float x, float y, String name, int hp) {
-        super(x, y, 48, 48, Color.BLUE, name, hp, 5000L);
+        super(x, y, 64, 64, Color.BLUE, name, hp, 5000L);
     }
 
     @Override
     public void update(float delta) {
+        super.update(delta);
         collisionCooldown = Math.max(0f, collisionCooldown - delta);
     }
 

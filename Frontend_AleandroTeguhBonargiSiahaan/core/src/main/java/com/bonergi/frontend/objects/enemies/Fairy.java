@@ -17,6 +17,7 @@ public class Fairy extends Enemy {
 
     @Override
     public void update(float delta) {
+        super.update(delta);
         collisionCooldown = Math.max(0f, collisionCooldown - delta);
     }
 

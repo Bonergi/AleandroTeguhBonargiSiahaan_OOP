@@ -5,9 +5,9 @@ import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.Player;
 
 public class Enemy extends GameObject {
-    private String name;
-    private int hp;
-    private int maxHp;
+    protected String name;
+    protected int hp;
+    protected int maxHp;
     protected long scoreValue;
 
     public Enemy(String name, int hp) {
