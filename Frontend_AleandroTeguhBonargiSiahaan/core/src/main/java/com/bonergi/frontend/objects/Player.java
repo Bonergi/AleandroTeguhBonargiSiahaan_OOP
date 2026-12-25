@@ -10,6 +10,7 @@ import com.bonergi.frontend.objects.enemies.Enemy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
 import com.bonergi.frontend.systems.AssetManager;
+import com.bonergi.frontend.systems.AudioManager;
 import com.bonergi.frontend.systems.EntityFactory;
 
 public class Player extends GameObject {
@@ -107,6 +108,7 @@ public class Player extends GameObject {
     public Bullet shootBullet() {
         int damage = 10 + power;
         System.out.println(name + " shoots bullet dealing " + damage + " DMG!");
+        AudioManager.getInstance().playSfx("sfx_shoot", 0.35f);
         return EntityFactory.createPlayerBullet(x + width / 2f - 8f, y + height, damage);
     }
 
@@ -150,6 +152,7 @@ public class Player extends GameObject {
         }
         item.setCollected(true);
         item.destroy();
+        AudioManager.getInstance().playSfx("sfx_item_pickup", 0.6f);
     }
 
     public boolean isAlive() {

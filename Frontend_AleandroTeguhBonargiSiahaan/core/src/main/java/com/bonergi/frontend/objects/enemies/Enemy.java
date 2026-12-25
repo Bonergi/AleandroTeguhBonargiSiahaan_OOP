@@ -3,6 +3,7 @@ package com.bonergi.frontend.objects.enemies;
 import com.badlogic.gdx.graphics.Color;
 import com.bonergi.frontend.objects.GameObject;
 import com.bonergi.frontend.objects.Player;
+import com.bonergi.frontend.systems.AudioManager;
 
 public class Enemy extends GameObject {
     protected String name;
@@ -28,6 +29,7 @@ public class Enemy extends GameObject {
         System.out.println(getName() + " took " + damage + " damage! HP: " + getHp() + "/" + getMaxHp());
         if (wasAlive && getHp() == 0) {
             System.out.println(getName() + " was defeated!");
+            AudioManager.getInstance().playSfx("sfx_enemy_death", 0.6f);
             destroy();
             return true;
         }

@@ -12,6 +12,7 @@ import com.bonergi.frontend.objects.enemies.Fairy;
 import com.bonergi.frontend.objects.items.Item;
 import com.bonergi.frontend.objects.items.ItemType;
 import com.bonergi.frontend.systems.AssetManager;
+import com.bonergi.frontend.systems.AudioManager;
 import com.bonergi.frontend.systems.EntityFactory;
 
 import java.util.ArrayList;
@@ -35,6 +36,8 @@ public class Main extends ApplicationAdapter {
         entities = new ArrayList<>();
 
         AssetManager.getInstance().init();
+        AudioManager.getInstance().init();
+        AudioManager.getInstance().playBgm("bgm_stage1", true);
 
         player = EntityFactory.createPlayer(280, 40, "Reimu Hakurei", 100, 15, 3);
         fairy.add(EntityFactory.createFairy(150, 380, "Red Fairy", 20));
@@ -103,5 +106,6 @@ public class Main extends ApplicationAdapter {
             batch.dispose();
         }
         AssetManager.getInstance().dispose();
+        AudioManager.getInstance().dispose();
     }
 }
