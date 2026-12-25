@@ -2,6 +2,7 @@ package com.bonergi.frontend.objects.bullets;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.bonergi.frontend.objects.BulletType;
 import com.bonergi.frontend.objects.Collidable;
 import com.bonergi.frontend.objects.GameObject;
@@ -9,6 +10,8 @@ import com.bonergi.frontend.objects.enemies.Enemy;
 import com.bonergi.frontend.objects.patterns.bulletStrategy.BulletMovementPattern;
 
 public class Bullet extends GameObject {
+    private static final float PLAYER_SHOT_HITBOX = 12f;
+
     private BulletType bulletType;
     private int damage;
     private float vx;
@@ -85,6 +88,14 @@ public class Bullet extends GameObject {
             enemy.takeDamage(damage);
             destroy();
         }
+    }
+
+    public Rectangle getShotHitbox() {
+        if (!isPlayerBullet) {
+            return getCoreHitbox();
+        }
+        return new Rectangle(x + (width - PLAYER_SHOT_HITBOX) / 2f, y + (height - PLAYER_SHOT_HITBOX) / 2f,
+                PLAYER_SHOT_HITBOX, PLAYER_SHOT_HITBOX);
     }
 
     public BulletType getBulletType() {

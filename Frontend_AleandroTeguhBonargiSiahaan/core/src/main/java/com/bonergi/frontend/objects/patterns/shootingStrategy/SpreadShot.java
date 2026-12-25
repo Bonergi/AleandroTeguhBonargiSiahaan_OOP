@@ -12,6 +12,9 @@ public class SpreadShot implements ShootingPattern {
     private float spreadAngleDegrees;
     private int damage;
     private float horizontalSpacing = 0f;
+    private int layers = 1;
+    private float minSpeed;
+    private float angleOffset = 0f;
     private BulletMovementPattern bulletMovementPattern;
     private GameObject target;
     private String spriteKey;
@@ -26,14 +29,22 @@ public class SpreadShot implements ShootingPattern {
         this.bulletMovementPattern = bulletMovementPattern;
         this.target = target;
         this.spriteKey = spriteKey;
+        this.minSpeed = speed;
+    }
+
+    public SpreadShot withLayers(int layers, float minSpeed) {
+        this.layers = Math.max(1, layers);
+        this.minSpeed = minSpeed;
+        return this;
+    }
+
+    public SpreadShot withAngleOffset(float angleOffsetDegrees) {
+        this.angleOffset = angleOffsetDegrees;
+        return this;
     }
 
     public SpreadShot(float speed, int numBullets, float spreadAngleDegrees) {
         this(speed, numBullets, spreadAngleDegrees, 15, 0f, null, null, null);
-    }
-
-    public SpreadShot(float speed, int numBullets, float spreadAngleDegrees, GameObject target) {
-        this(speed, numBullets, spreadAngleDegrees, 15, 0f, null, target, null);
     }
 
     public SpreadShot(float speed, int numBullets, float spreadAngleDegrees, int damage) {
@@ -60,31 +71,40 @@ public class SpreadShot implements ShootingPattern {
         } else {
             centerAngle = isPlayer ? 90f : 270f;
         }
+        centerAngle += angleOffset;
 
         float startAngle = centerAngle - (spreadAngleDegrees / 2f);
         float angleStep = (numBullets > 1) ? (spreadAngleDegrees / (numBullets - 1)) : 0;
         int bulletDamage = this.damage;
         float startX = (horizontalSpacing > 0f && numBullets > 1) ? (originX - ((numBullets - 1) * horizontalSpacing / 2f)) : originX;
 
-        for (int i = 0; i < numBullets; i++) {
-            float angleDeg = startAngle + (i * angleStep);
-            float angleRad = (float) Math.toRadians(angleDeg);
+        for (int layer = 0; layer < layers; layer++) {
+            float layerSpeed = (layers > 1) ? speed - (speed - minSpeed) * layer / (layers - 1) : speed;
 
-            float vx = (float) (speed * Math.cos(angleRad));
-            float vy = (float) (speed * Math.sin(angleRad));
-            float spawnX = (horizontalSpacing > 0f && numBullets > 1) ? (startX + i * horizontalSpacing) : originX;
+            for (int i = 0; i < numBullets; i++) {
+                float angleDeg = startAngle + (i * angleStep);
+                float angleRad = (float) Math.toRadians(angleDeg);
 
-            Bullet bullet;
-            if (isPlayer) {
-                bullet = bulletManager.spawnPlayerBullet(spawnX, originY, vx, vy, bulletDamage, spriteKey);
-            } else {
-                bullet = (spriteKey != null)
-                        ? bulletManager.spawnEnemyBullet(spawnX, originY, vx, vy, bulletDamage, spriteKey)
-                        : bulletManager.spawnEnemyBullet(spawnX, originY, vx, vy, bulletDamage);
-            }
+                float vx = (float) (layerSpeed * Math.cos(angleRad));
+                float vy = (float) (layerSpeed * Math.sin(angleRad));
+                float spawnX = (horizontalSpacing > 0f && numBullets > 1) ? (startX + i * horizontalSpacing) : originX;
 
-            if (bullet != null && bulletMovementPattern != null) {
-                bullet.setMovementPattern(bulletMovementPattern);
+                Bullet bullet;
+                if (isPlayer) {
+                    bullet = bulletManager.spawnPlayerBullet(spawnX, originY, vx, vy, bulletDamage, spriteKey);
+                } else {
+                    bullet = (spriteKey != null)
+                            ? bulletManager.spawnEnemyBullet(spawnX, originY, vx, vy, bulletDamage, spriteKey)
+                            : bulletManager.spawnEnemyBullet(spawnX, originY, vx, vy, bulletDamage);
+                }
+
+                if (bullet != null) {
+                    bullet.setAngle(angleDeg);
+                    bullet.setSpeed(layerSpeed);
+                    if (bulletMovementPattern != null) {
+                        bullet.setMovementPattern(bulletMovementPattern);
+                    }
+                }
             }
         }
     }
@@ -103,6 +123,10 @@ public class SpreadShot implements ShootingPattern {
 
     public float getHorizontalSpacing() { return horizontalSpacing; }
     public void setHorizontalSpacing(float horizontalSpacing) { this.horizontalSpacing = horizontalSpacing; }
+
+    public int getLayers() { return layers; }
+    public float getMinSpeed() { return minSpeed; }
+    public float getAngleOffset() { return angleOffset; }
 
     public BulletMovementPattern getBulletMovementPattern() { return bulletMovementPattern; }
     public void setBulletMovementPattern(BulletMovementPattern bulletMovementPattern) { this.bulletMovementPattern = bulletMovementPattern; }

@@ -3,6 +3,7 @@ package com.bonergi.backend.service;
 import com.bonergi.backend.model.Score;
 import com.bonergi.backend.repository.ScoreRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,7 +36,7 @@ public class ScoreService {
     }
 
     public List<Score> getLeaderboard(Integer limit) {
-        return scoreRepository.findTopScores(limit);
+        return scoreRepository.findTopScores(PageRequest.of(0, limit));
     }
 
     public void deleteScore(UUID scoreId) {

@@ -190,7 +190,7 @@ public class Player extends EntityShooter {
         float minX = 32;
         float maxX = 416 - width;
         float minY = 16;
-        float maxY = 560 - height;
+        float maxY = 464 - height;
 
         if (this.x < minX) this.x = minX;
         if (this.x > maxX) this.x = maxX;
@@ -331,7 +331,7 @@ public class Player extends EntityShooter {
     public void resetGame() {
         this.lives = 3;
         this.hp = 100;
-        this.power = 15;
+        this.power = 0;
         this.spellCards = 3;
         this.score = 0;
         this.grazeCount = 0;
